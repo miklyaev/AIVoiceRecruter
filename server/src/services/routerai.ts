@@ -1,4 +1,5 @@
 import { decrypt, EncryptedData } from './encryption';
+import { fetchStt } from './stt-fetch';
 
 interface RouterAIConfig {
   apiKey: string;
@@ -86,7 +87,7 @@ export async function audioTranscriptions(
   formData.append('model', model);
   formData.append('language', 'ru');
 
-  const response = await fetch(`${config.baseUrl}/audio/transcriptions`, {
+  const response = await fetchStt(`${config.baseUrl}/audio/transcriptions`, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${config.apiKey}`,

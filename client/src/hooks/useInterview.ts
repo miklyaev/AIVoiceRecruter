@@ -23,7 +23,7 @@ interface UseInterviewReturn {
   setSelectedRole: (role: string) => void;
   setCandidate: (data: CandidateFormData) => void;
   startInterview: () => Promise<void>;
-  sendAudioResponse: (blob: Blob) => Promise<void>;
+  sendAudioResponse: (blob: Blob) => Promise<boolean>;
   sendTextResponse: (text: string) => Promise<void>;
   finishInterview: () => Promise<void>;
   restartInterview: () => void;
@@ -177,8 +177,8 @@ export function useInterview(): UseInterviewReturn {
     }
   }, [messages, plannedQuestionCount]);
 
-  const sendAudioResponse = useCallback(async (blob: Blob) => {
-    if (!interviewId || isProcessingRef.current) return;
+  const sendAudioResponse = useCallback(async (blob: Blob): Promise<boolean> => {
+    if (!interviewId || isProcessingRef.current) return false;
 
     isProcessingRef.current = true;
     setError(null);
@@ -188,14 +188,16 @@ export function useInterview(): UseInterviewReturn {
     try {
       const result = await api.sendAnswer(interviewId, blob);
       await applyAnswerResult(result);
+      return false;
     } catch (err: any) {
-      if (err.message.includes('распознать')) {
-        setError(err.message);
-        setState('ASKING');
-      } else {
-        setError(err.message || 'Ошибка обработки ответа');
-        setState('ERROR');
+      setError(err.message || 'Ошибка обработки ответа');
+      setStatusMessage('');
+      if (err.retryable === true) {
+        setState('RECORDED');
+        return true;
       }
+      setState('ERROR');
+      return false;
     } finally {
       isProcessingRef.current = false;
     }

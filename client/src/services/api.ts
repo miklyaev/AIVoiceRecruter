@@ -69,7 +69,9 @@ export async function sendAnswer(interviewId: string, audioBlob: Blob): Promise<
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: 'Ошибка отправки ответа' }));
-    throw new Error(error.error || `HTTP ${res.status}`);
+    const apiError = new Error(error.error || `HTTP ${res.status}`) as Error & { retryable?: boolean };
+    apiError.retryable = error.retryable === true;
+    throw apiError;
   }
 
   return res.json();

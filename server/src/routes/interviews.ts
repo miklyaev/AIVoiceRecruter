@@ -8,6 +8,7 @@ import { generateId } from '../types';
 import fs from 'fs';
 import path from 'path';
 import { getConfig, audioSpeech } from '../services/routerai';
+import { SttCertificateError } from '../services/stt-fetch';
 
 const router = Router();
 const upload = multer({
@@ -165,6 +166,13 @@ router.post('/:id/answers', upload.single('audio'), async (req: Request, res: Re
   } catch (err: any) {
     if (err.message === 'empty_transcript') {
       return res.status(400).json({ error: 'Не удалось распознать речь. Попробуйте записать ответ ещё раз.', emptyTranscript: true });
+    }
+    if (err instanceof SttCertificateError) {
+      console.error('STT certificate error:', err);
+      return res.status(503).json({
+        error: 'Не удалось проверить сертификат сервиса распознавания речи. Повторите отправку ответа или обратитесь к администратору.',
+        retryable: true,
+      });
     }
     console.error('Answer processing error:', err);
     return res.status(500).json({ error: 'Ошибка обработки ответа' });

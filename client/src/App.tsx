@@ -50,12 +50,13 @@ const App: React.FC = () => {
     isRecordingRef.current = false;
   }, [audioRecorder, setState]);
 
-  const handleAnswer = useCallback(() => {
-    if (audioRecorder.audioBlob) {
-      sendAudioResponse(audioRecorder.audioBlob);
+  const handleAnswer = useCallback(async () => {
+    const blob = audioRecorder.audioBlob || pendingBlob;
+    if (!blob) return;
+
+    const retryable = await sendAudioResponse(blob);
+    if (!retryable) {
       audioRecorder.clear();
-    } else if (pendingBlob) {
-      sendAudioResponse(pendingBlob);
       setPendingBlob(null);
     }
   }, [audioRecorder, pendingBlob, sendAudioResponse]);

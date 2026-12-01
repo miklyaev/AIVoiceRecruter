@@ -78,7 +78,7 @@ ROUTERAI_BASE_URL=https://routerai.ru/api/v1
 
 # Модели RouterAI
 ROUTERAI_LLM_MODEL=openai/gpt-5.6-luna-pro
-ROUTERAI_STT_MODEL=x-ai/grok-stt-1.0
+ROUTERAI_STT_MODEL=x-ai/grostt-1.0
 ROUTERAI_TTS_MODEL=microsoft/mai-voice-2-flash
 ROUTERAI_TTS_VOICE=ru-RU-Masha:MAI-Voice-2-Flash
 

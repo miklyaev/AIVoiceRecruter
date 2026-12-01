@@ -187,7 +187,7 @@ export async function processAnswer(
   if (!config) throw new Error('API-ключ не настроен');
 
   // 1. STT
-  const sttModel = process.env.ROUTERAI_STT_MODEL || 'x-ai/grok-stt-1.0';
+  const sttModel = process.env.ROUTERAI_STT_MODEL || 'x-ai/grok-stt-2.0';
   const transcript = await audioTranscriptions(config, sttModel, audioBuffer, mimeType);
 
   if (!transcript || transcript.trim().length === 0) {

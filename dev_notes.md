@@ -1,5 +1,9 @@
 # Dev Notes — Голосовой AI-рекрутер
 
+## 01.12.2026 — Актуализация модели распознавания
+
+- Примеры конфигурации STT в README приведены к `x-ai/grok-stt-2.0`, используемой в настройках и fallback сервера.
+
 ## 30.07.2026 — Создание приложения
 
 ### Что сделано
@@ -82,11 +86,10 @@
 - При нажатии «Ответить» сервер возвращал 500 с текстом «Ошибка обработки ответа»
 
 ### Что исправлено
-- **server/.env**: `ROUTERAI_STT_MODEL=fish-audio/transcribe-1` → `ROUTERAI_STT_MODEL=x-ai/grok-stt-1.0`
-- **server/src/services/interview.ts**: fallback `'fish-audio/transcribe-1'` → `'x-ai/grok-stt-1.0'`
+- **server/.env** и fallback в `server/src/services/interview.ts`: модель `fish-audio/transcribe-1` заменена на предыдущую версию Grok STT; текущая версия — `x-ai/grok-stt-2.0`.
 
 ### Проверка
-- `x-ai/grok-stt-1.0` возвращает 200 с корректной транскрипцией через `POST /api/v1/audio/transcriptions`
+- Предыдущая версия Grok STT возвращала 200 с корректной транскрипцией через `POST /api/v1/audio/transcriptions`.
 - Полный API-запрос `POST /api/interviews/:id/answers` возвращает 200 с транскрипцией, следующим вопросом и TTS-аудио
 
 ## 03.08.2026 — Code review: удаление мёртвого кода

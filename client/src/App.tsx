@@ -141,7 +141,7 @@ const App: React.FC = () => {
 
         {/* Role Selection */}
         {(state === 'READY' || state === 'STARTING') && (
-          <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
+          <div className="bg-white rounded-xl p-6 border border-gray-400 shadow-sm">
             <RoleSelector
               roles={roles}
               selectedRole={selectedRole}

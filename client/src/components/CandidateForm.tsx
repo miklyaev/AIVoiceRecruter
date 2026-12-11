@@ -70,7 +70,7 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ data, onChange, di
           onChange={handleField('name')}
           disabled={disabled}
           placeholder="Иван Иванов"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
+          className="w-full px-3 py-2 border border-gray-400 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
           aria-label="Ваше имя"
           aria-invalid={!nameValid && data.name.length > 0}
         />
@@ -87,7 +87,7 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ data, onChange, di
           onChange={handleField('email')}
           disabled={disabled}
           placeholder="ivan@example.com"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
+          className="w-full px-3 py-2 border border-gray-400 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
           aria-label="Email"
           aria-invalid={!emailValid}
         />
@@ -108,7 +108,7 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ data, onChange, di
           disabled={disabled}
           maxLength={16}
           placeholder="+7-903-945-00-88"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
+          className="w-full px-3 py-2 border border-gray-400 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
           aria-label="Номер телефона"
           aria-invalid={!phoneValid}
         />
@@ -128,7 +128,7 @@ export const CandidateForm: React.FC<CandidateFormProps> = ({ data, onChange, di
           onChange={handleField('experiance')}
           disabled={disabled}
           placeholder="Например: 3 года"
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
+          className="w-full px-3 py-2 border border-gray-400 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100 disabled:text-gray-400 transition-colors"
           aria-label="Опыт работы"
           aria-invalid={!experianceValid && data.experiance.length > 0}
         />

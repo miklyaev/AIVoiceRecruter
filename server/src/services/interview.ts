@@ -223,9 +223,10 @@ export async function processTranscript(
   );
   if (!config) throw new Error('API-ключ не настроен');
 
-  // Save candidate message
+  // The candidate answer is persisted only after the LLM succeeds, so a failed
+  // request can be safely retried without duplicating the answer.
   const candidateMsgId = generateId();
-  await query(
+  const saveCandidateMessage = () => query(
     'INSERT INTO messages (id, interview_id, role, text, message_type, question_number) VALUES ($1, $2, $3, $4, $5, $6)',
     [candidateMsgId, interviewId, 'user', transcript, 'answer', interview.question_count]
   );
@@ -234,7 +235,7 @@ export async function processTranscript(
 
   // If the planned question count is reached, finish the interview instead of asking more questions
   if (nextQuestionNumber > interview.planned_question_count) {
-    const finishResult = await finishInterview(interviewId);
+    const finishResult = await finishInterview(interviewId, { text: transcript, save: saveCandidateMessage });
     return {
       transcript,
       candidateMessage: {
@@ -254,9 +255,11 @@ export async function processTranscript(
   }
 
   // 2. LLM - generate next question
-  const messages = await getMessages(interviewId);
+  const messages = [...(await getMessages(interviewId)), { role: 'user', text: transcript }];
 
   const result = await generateQuestion(interview.role, messages, nextQuestionNumber);
+
+  await saveCandidateMessage();
 
   // Save recruiter message
   const recruiterMsgId = generateId();
@@ -329,12 +332,14 @@ export async function processTranscript(
 }
 
 export async function finishInterview(
-  interviewId: string
+  interviewId: string,
+  pendingAnswer?: { text: string; save: () => Promise<unknown> }
 ): Promise<{ report: any; recruiterMessage: string }> {
   const interview = await getInterview(interviewId);
   if (!interview) throw new Error('Интервью не найдено');
 
-  const messages = await getMessages(interviewId);
+  const messages: any[] = await getMessages(interviewId);
+  if (pendingAnswer) messages.push({ role: 'user', text: pendingAnswer.text });
   const settings = await getSettings();
   if (!settings) throw new Error('Настройки не найдены');
 
@@ -394,6 +399,7 @@ export async function finishInterview(
         throw new Error('LLM не сформировал итоговый отчёт');
       }
 
+      if (pendingAnswer) await pendingAnswer.save();
       await query(
         'UPDATE interviews SET status = $1, completed_at = NOW(), final_report = $2 WHERE id = $3',
         ['completed', JSON.stringify(validated.report), interviewId]

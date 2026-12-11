@@ -13,7 +13,7 @@ interface InterviewControlsProps {
   onStartRecording: () => void;
   onStopRecording: () => void;
   onAnswer: () => void;
-  onTextAnswer: (text: string) => void;
+  onTextAnswer: (text: string) => Promise<boolean>;
   onFinish: () => void;
   onRestart: () => void;
 }
@@ -34,11 +34,10 @@ export const InterviewControls: React.FC<InterviewControlsProps> = ({
 
   const showStartHint = selectedRole && (state === 'READY' || state === 'API_KEY_REQUIRED' || state === 'STARTING');
 
-  const submitDebugAnswer = () => {
+  const submitDebugAnswer = async () => {
     const text = debugAnswer.trim();
     if (!text) return;
-    setDebugAnswer('');
-    onTextAnswer(text);
+    if (await onTextAnswer(text)) setDebugAnswer('');
   };
 
   const handleDebugSubmit = (e: React.FormEvent) => {

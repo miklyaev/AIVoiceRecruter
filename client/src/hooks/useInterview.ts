@@ -24,7 +24,7 @@ interface UseInterviewReturn {
   setCandidate: (data: CandidateFormData) => void;
   startInterview: () => Promise<void>;
   sendAudioResponse: (blob: Blob) => Promise<boolean>;
-  sendTextResponse: (text: string) => Promise<void>;
+  sendTextResponse: (text: string) => Promise<boolean>;
   finishInterview: () => Promise<void>;
   restartInterview: () => void;
   generateSpeech: (messageId: string) => Promise<void>;
@@ -192,19 +192,17 @@ export function useInterview(): UseInterviewReturn {
     } catch (err: any) {
       setError(err.message || 'Ошибка обработки ответа');
       setStatusMessage('');
-      if (err.retryable === true) {
-        setState('RECORDED');
-        return true;
-      }
-      setState('ERROR');
-      return false;
+      // The server persists the answer only after a successful LLM reply,
+      // so any failure can be retried on the same step with the same audio.
+      setState('RECORDED');
+      return true;
     } finally {
       isProcessingRef.current = false;
     }
   }, [interviewId, applyAnswerResult]);
 
-  const sendTextResponse = useCallback(async (text: string) => {
-    if (!interviewId || isProcessingRef.current) return;
+  const sendTextResponse = useCallback(async (text: string): Promise<boolean> => {
+    if (!interviewId || isProcessingRef.current) return false;
 
     isProcessingRef.current = true;
     setError(null);
@@ -214,9 +212,11 @@ export function useInterview(): UseInterviewReturn {
     try {
       const result = await api.sendTextAnswer(interviewId, text);
       await applyAnswerResult(result);
+      return true;
     } catch (err: any) {
       setError(err.message || 'Ошибка обработки ответа');
       setState('ASKING');
+      return false;
     } finally {
       isProcessingRef.current = false;
     }

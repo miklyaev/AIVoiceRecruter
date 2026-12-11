@@ -11,6 +11,9 @@ interface RoleSelectorProps {
 export const RoleSelector: React.FC<RoleSelectorProps> = ({ roles, selectedRole, onSelect, disabled }) => {
   return (
     <div className="space-y-1.5">
+      <p className="text-sm text-blue-600">
+        Это пет-проект, поэтому вводите фейковые данные, но спрашивать будут по-настоящему. Приготовьте микрофон и наушники. Нажмите кнопку "Начать запись", продиктуйте ответ, затем кнопка "Отправить".
+      </p>
       <label htmlFor="role-select" className="block text-bg font-medium text-gray-700">
         Выберите должность, на которую претендуете
       </label>

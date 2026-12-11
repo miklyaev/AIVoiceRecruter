@@ -6,6 +6,7 @@ import { RoleSelector } from './components/RoleSelector';
 import { CandidateForm } from './components/CandidateForm';
 import { InterviewControls } from './components/InterviewControls';
 import { ChatHistory } from './components/ChatHistory';
+import { FinalReportModal } from './components/FinalReportModal';
 import { SettingsModal } from './components/SettingsModal';
 import { ServiceLoginModal } from './components/ServiceLoginModal';
 
@@ -22,6 +23,7 @@ const App: React.FC = () => {
   } = useInterview();
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [finalReportOpen, setFinalReportOpen] = useState(false);
   const [serviceLoginOpen, setServiceLoginOpen] = useState(false);
   const [serviceAuth, setServiceAuth] = useState<{ login: string; password: string } | null>(() => {
     try {
@@ -87,8 +89,13 @@ const App: React.FC = () => {
   const handleRestart = useCallback(() => {
     audioRecorder.clear();
     setPendingBlob(null);
+    setFinalReportOpen(false);
     restartInterview();
   }, [audioRecorder, restartInterview]);
+
+  const handleCloseFinalReport = useCallback(() => {
+    setFinalReportOpen(false);
+  }, []);
 
   const isProcessing = ['TRANSCRIBING', 'ANALYZING', 'SYNTHESIZING', 'STARTING'].includes(state);
 
@@ -238,11 +245,16 @@ const App: React.FC = () => {
         </div>
 
         {/* Final Report notice */}
-        {report && (
+        {state === 'COMPLETED' && report && (
           <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 text-center">
-            <p className="text-purple-800 text-sm">
-              ✅ Собеседование завершено. Итоговый отчёт доступен на <a href="/admin" className="underline font-medium">служебной странице</a>.
-            </p>
+            <p className="text-purple-800 text-sm mb-3">✅ Собеседование завершено.</p>
+            <button
+              type="button"
+              onClick={() => setFinalReportOpen(true)}
+              className="px-5 py-2.5 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors"
+            >
+              Узнать итог
+            </button>
           </div>
         )}
       </main>
@@ -257,6 +269,10 @@ const App: React.FC = () => {
         onClose={() => setServiceLoginOpen(false)}
         onSuccess={handleServiceLoginSuccess}
       />
+
+      {finalReportOpen && report && (
+        <FinalReportModal report={report} onClose={handleCloseFinalReport} />
+      )}
 
       {/* Settings Modal */}
       <SettingsModal

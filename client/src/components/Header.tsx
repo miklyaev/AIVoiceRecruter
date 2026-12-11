@@ -30,12 +30,12 @@ export const Header: React.FC<HeaderProps> = ({ settingsStatus, appMode, service
 
   return (
     <header className="bg-white border-b border-gray-200 shadow-sm">
-      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div className="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between border border-gray-400 rounded-lg">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-bold text-gray-900">
             🎙️ Голосовой AI-рекрутер
           </h1>
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-gray-50 border border-gray-200">
+          <div className="relative left-[10px] top-[2px] flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium bg-gray-50 border border-gray-200">
             <span className={`w-2 h-2 rounded-full ${status.color}`} />
             <span className="text-gray-600">{status.text}</span>
           </div>
